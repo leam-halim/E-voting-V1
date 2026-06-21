@@ -1,0 +1,52 @@
+# 🗳️ Penyesuaian Use Case Sistem E-Voting
+
+Kami telah berhasil menyesuaikan seluruh fungsionalitas sistem sesuai dengan kebutuhan use case dua peran (**Admin** dan **User / Pemilih**) untuk menjamin integritas data, penjadwalan pemilu yang aman, serta pemantauan hasil yang fleksibel.
+
+---
+
+## 👥 Realisasi Fitur Berdasarkan Peran
+
+### 👤 1. Peran: Admin (Manajemen & Validasi Sistem)
+Admin bertanggung jawab penuh atas manajemen data pemilih, kandidat, dan konfigurasi pemilihan.
+
+*   **Melakukan Login:** Masuk dengan aman ke Dashboard Admin (demo: `admin` / `admin123`).
+*   **Mengelola Data Kandidat (CRUD):** Fungsionalitas penuh untuk menambah, melihat, mengedit, dan menghapus profil kandidat/paslon (nama, foto, visi-misi) sudah terintegrasi dengan hashing SHA-256 otomatis.
+*   **Mengelola Data Pemilih / User (DPT):**
+    *   Menginput DPT baru melalui antarmuka *User Management*.
+    *   Setiap pemilih baru yang berstatus `user` akan dibuat dalam kondisi **Belum Aktif** dan dibuatkan sebuah **Token PIN Aktivasi unik** secara acak (contoh: `VOTE-C3D4E2`).
+    *   Admin dapat melakukan **Verifikasi Akun secara manual** langsung dari tabel pemilih.
+    *   Admin dapat **meregenerasi Token PIN baru** kapan saja apabila pemilih kehilangan PIN mereka.
+*   **Mengatur Jadwal Pemilihan:**
+    *   Admin dapat menentukan tanggal & waktu **Mulai** dan **Berakhir** proses voting menggunakan input tanggal presisi (`datetime-local`) dari panel pengaturan Dashboard.
+*   **Memantau Hasil (Real-time Count) & Asas Rahasia:**
+    *   Admin memiliki kontrol penuh atas visualisasi hasil voting.
+    *   Terdapat opsi checkbox **"Publikasikan Hasil Pemilihan Real-time"**. Jika dinonaktifkan, hasil perolehan suara (Statistik, Diagram Batang, Diagram Lingkaran, & Tabel Rekap) akan **disembunyikan sepenuhnya dari pemilih** hingga pemilihan berakhir demi asas kerahasiaan. Admin tetap dapat memantau hitungan real-time dari dashboard-nya.
+*   **Mencetak / Mengunduh Laporan:**
+    *   Tersedia tombol **🖨️ Cetak / PDF** yang dioptimalkan untuk mencetak laporan hasil suara rapi tanpa elemen sidebar/navigasi.
+    *   Tersedia tombol **📊 Unduh Excel (CSV)** untuk mengunduh rekap suara terperinci sebagai bukti hasil valid yang kompatibel dengan Microsoft Excel.
+
+---
+
+### 👥 2. Peran: User / Pemilih (Penyaluran Suara Aman & Ringkas)
+User fokus pada kelancaran memberikan suara tunggal secara rahasia dan aman.
+
+*   **Melakukan Login & Aktivasi Akun (Token):**
+    *   Pemilih masuk menggunakan kredensial login (demo: `user` / `user123`).
+    *   Jika akun pemilih belum diaktivasi (`is_verified = 0`), sistem secara otomatis mengunci navigasi dan mengarahkan mereka ke halaman **Aktivasi Akun**.
+    *   Pemilih harus memasukkan **Token PIN Aktivasi unik** dari Admin untuk mengaktifkan akun. Setelah aktif, mereka diarahkan langsung ke halaman voting.
+*   **Melihat Informasi Kandidat:**
+    *   Pemilih dapat membaca profil lengkap, pas foto, visi, serta misi masing-masing paslon sebelum menentukan pilihan.
+*   **Melakukan Voting (Pencoblosan Tunggal):**
+    *   Menghadirkan tombol pencoblosan dengan konfirmasi berlapis.
+    *   Setiap suara yang dikirimkan diverifikasi oleh pengontrol untuk memastikan satu pengguna **hanya dapat memilih sekali**.
+    *   Suara yang dikirim langsung dienkripsi bersama stempel waktu menjadi kode enkripsi **SHA-256 unik** sebagai bukti audit digital yang sah.
+*   **Melihat Hasil Voting:**
+    *   Jika Admin menonaktifkan publikasi real-time, grafik perolehan suara akan terkunci dengan tampilan representatif: *"Hasil perolehan suara sementara dirahasiakan oleh Admin..."*.
+    *   Hasil pemilihan akan otomatis terbuka untuk pemilih setelah **waktu pemilihan selesai** atau jika **Admin membuka akses publik**.
+
+---
+
+## 🔒 Teknologi Keamanan & Digital Trust
+Sistem didesain dengan konsep **Digital Trust Sovereignty**:
+1.  **SHA-256 Hashing:** Menjamin *immutability* (data tidak dapat diubah tanpa merusak hash). Validitas hash kandidat dan hasil voting dapat dipantau langsung di halaman **Verify Data**.
+2.  **State Protection:** Validasi ganda di sisi Server (*Controller level*) memastikan pemilih tidak dapat mengirimkan suara berkali-kali atau melakukan bypass jika waktu pemilihan belum dimulai/telah berakhir.

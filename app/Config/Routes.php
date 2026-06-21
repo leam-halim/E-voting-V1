@@ -11,9 +11,13 @@ $routes->get('/', 'Auth::index');
 $routes->get('/auth', 'Auth::index');
 $routes->post('/auth/login', 'Auth::login');
 $routes->get('/auth/logout', 'Auth::logout');
+$routes->get('/auth/activate', 'Auth::activateView');
+$routes->post('/auth/activate', 'Auth::activateProcess');
 
-// Dashboard
+// Dashboard & Settings
 $routes->get('/dashboard', 'Dashboard::index');
+$routes->post('/dashboard/settings', 'Dashboard::saveSettings');
+$routes->get('/dashboard/report', 'Dashboard::downloadReport');
 
 // Candidate CRUD (Admin)
 $routes->get('/candidate', 'Candidate::index');
@@ -37,3 +41,5 @@ $routes->post('/user/store', 'User::store');
 $routes->get('/user/edit/(:num)', 'User::edit/$1');
 $routes->post('/user/update/(:num)', 'User::update/$1');
 $routes->get('/user/delete/(:num)', 'User::delete/$1');
+$routes->get('/user/verify/(:num)', 'User::verifyAccount/$1');
+$routes->get('/user/token/(:num)', 'User::generateToken/$1');
